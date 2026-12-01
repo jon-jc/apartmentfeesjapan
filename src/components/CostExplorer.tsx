@@ -121,8 +121,13 @@ export default function CostExplorer({
       calculateMoveInCost({
         ...input,
         reikinMonths: 0,
-        agencyFeeMonths: 0.5,
-        fireInsurance: 8000,
+        // Every override here must be a floor, never a raise. The agency fee
+        // is the one a user can already set below this benchmark ("Zero
+        // (direct/online agency)"), and assigning 0.5 flat billed them for
+        // half a month they had removed — which made the "best case" land
+        // above the total it was being compared against.
+        agencyFeeMonths: Math.min(input.agencyFeeMonths, 0.5),
+        fireInsurance: Math.min(input.fireInsurance, 8000),
         sanitization: 0,
         supportService: 0,
       }),
