@@ -28,7 +28,7 @@ export default function HomeContent({
         <p className="mb-2 text-sm font-medium tracking-widest text-indigo-600 dark:text-indigo-400">
           {t.tagline}
         </p>
-        <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">
+        <h1 className="mx-auto max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl sm:leading-[1.15]">
           {t.h1Pre}
           <em className="text-indigo-600 not-italic">{t.h1Em}</em>
           {t.h1Post}
