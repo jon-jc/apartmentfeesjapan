@@ -527,7 +527,7 @@ function LineItemRow({
         className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-slate-700/40"
         aria-expanded={open}
       >
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 break-keep">
           <span className="font-medium">{primary}</span>{" "}
           <span className="text-xs text-slate-400">{secondary}</span>
         </div>
