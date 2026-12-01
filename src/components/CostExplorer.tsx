@@ -18,7 +18,12 @@ import { LAYOUTS, type Layout, type RatesPayload } from "@/lib/types";
 function todayPlus(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  // Format from local parts. toISOString() converts to UTC first, which lands
+  // on the wrong calendar day for anyone whose offset has pushed them into a
+  // different date than UTC — a day early in Tokyo (UTC+9) in the morning,
+  // a day late in the Americas in the evening.
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 const CATEGORY_STYLE = {
