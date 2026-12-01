@@ -133,12 +133,12 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
                 {locale === "ja" ? (
                   <>
                     {activeWard.nameJa}{" "}
-                    <span className="text-slate-400">{activeWard.nameEn}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{activeWard.nameEn}</span>
                   </>
                 ) : (
                   <>
                     {activeWard.nameEn}{" "}
-                    <span className="text-slate-400">{activeWard.nameJa}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{activeWard.nameJa}</span>
                   </>
                 )}
               </span>
@@ -146,7 +146,7 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
                 {rents[activeWard.id] != null
                   ? formatMan(rents[activeWard.id])
                   : "—"}
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   {" "}
                   {t9.perMonth} · {layout}
                 </span>
@@ -155,12 +155,12 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
             <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
               {locale === "ja" ? activeWard.blurbJa : activeWard.blurb}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               🚉 {locale === "ja" ? activeWard.accessJa : activeWard.access}
             </p>
           </div>
         ) : (
-          <p className="text-xs text-slate-400">{t9.mapHint}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t9.mapHint}</p>
         )}
       </div>
     </div>

@@ -63,7 +63,7 @@ export function LanguageToggle() {
           className={`rounded-full px-3.5 py-2 font-medium transition-colors sm:px-3 sm:py-1 ${
             locale === l
               ? "bg-indigo-600 text-white"
-              : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+              : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
           }`}
         >
           {label}
