@@ -12,6 +12,13 @@ import { LAYOUTS, LAYOUT_LABELS } from "@/lib/types";
 
 export const revalidate = 86400; // refresh with the daily market data
 
+/**
+ * The worked example assumes a move-in on the 1st: the most common lease start,
+ * and the case where the first month is charged in full rather than prorated.
+ * Any fixed day works; what matters is that it is fixed.
+ */
+const EXAMPLE_MOVE_IN_DATE = "2027-04-01";
+
 export function generateStaticParams() {
   return WARDS.map((w) => ({ id: w.id }));
 }
@@ -65,7 +72,10 @@ export default async function WardPage({ params }: Props) {
     guarantorRate: DEFAULTS.guarantorRate,
     fireInsurance: DEFAULTS.fireInsurance,
     keyExchange: DEFAULTS.keyExchange,
-    moveInDate: new Date().toISOString().slice(0, 10),
+    // A fixed first-of-the-month move-in, not today's date: these pages are
+    // statically generated and indexed, so the example total must not change
+    // depending on which day a visitor (or a crawler) happens to load it.
+    moveInDate: EXAMPLE_MOVE_IN_DATE,
     sanitization: 0,
     supportService: DEFAULTS.supportService,
   });
@@ -175,7 +185,8 @@ export default async function WardPage({ params }: Props) {
         <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
           Example on standard terms — 1 month deposit (敷金), 1 month key money
           (礼金), full agency fee, 50% guarantor fee — for a{" "}
-          {formatMan(rent)}円 studio:
+          {formatMan(rent)}円 studio, moving in on the 1st so the first month is
+          charged in full:
         </p>
         <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
           <table className="w-full text-sm">
