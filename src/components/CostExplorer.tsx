@@ -151,7 +151,7 @@ export default function CostExplorer({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">
             {t.mapHeading}{" "}
-            <span className="block text-sm font-normal text-slate-400 sm:inline">
+            <span className="block text-sm font-normal text-slate-500 dark:text-slate-400 sm:inline">
               {t.mapSub}
             </span>
           </h2>
@@ -163,7 +163,7 @@ export default function CostExplorer({
                 className={`rounded-md px-3 py-2 font-medium transition-colors sm:px-2.5 sm:py-1 ${
                   layout === ly
                     ? "bg-indigo-600 text-white"
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                 }`}
               >
                 {ly}
@@ -237,7 +237,7 @@ export default function CostExplorer({
       <section>
         <h2 className="mb-3 text-lg font-semibold">
           {t.calcHeading}{" "}
-          <span className="text-sm font-normal text-slate-400">
+          <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
             {t.calcSub}
           </span>
         </h2>
@@ -245,11 +245,11 @@ export default function CostExplorer({
         {/* inputs */}
         <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <label className="col-span-1">
-            <span className="mb-1 block text-xs font-medium text-slate-500">
+            <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.rentLabel}
             </span>
             <div className="flex items-center rounded-lg border border-slate-300 bg-white px-2 focus-within:ring-2 focus-within:ring-indigo-400 dark:border-slate-600 dark:bg-slate-800">
-              <span className="text-slate-400">¥</span>
+              <span className="text-slate-500 dark:text-slate-400">¥</span>
               <input
                 type="number"
                 step={1000}
@@ -261,11 +261,11 @@ export default function CostExplorer({
             </div>
           </label>
           <label className="col-span-1">
-            <span className="mb-1 block text-xs font-medium text-slate-500">
+            <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.mgmtLabel}
             </span>
             <div className="flex items-center rounded-lg border border-slate-300 bg-white px-2 focus-within:ring-2 focus-within:ring-indigo-400 dark:border-slate-600 dark:bg-slate-800">
-              <span className="text-slate-400">¥</span>
+              <span className="text-slate-500 dark:text-slate-400">¥</span>
               <input
                 type="number"
                 step={1000}
@@ -277,7 +277,7 @@ export default function CostExplorer({
             </div>
           </label>
           <label className="col-span-1">
-            <span className="mb-1 block text-xs font-medium text-slate-500">
+            <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.dateLabel}
             </span>
             <input
@@ -288,7 +288,7 @@ export default function CostExplorer({
             />
           </label>
           <label className="col-span-1">
-            <span className="mb-1 block text-xs font-medium text-slate-500">
+            <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.guarantorLabel}
             </span>
             <select
@@ -318,7 +318,7 @@ export default function CostExplorer({
           />
 
           <label className="col-span-1">
-            <span className="mb-1 block text-xs font-medium text-slate-500">
+            <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.agencyLabel}
             </span>
             <select
@@ -335,7 +335,7 @@ export default function CostExplorer({
           </label>
 
           <div className="col-span-1">
-            <span className="mb-1 block text-xs font-medium text-slate-500">
+            <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.addonsLabel}
             </span>
             <div className="flex flex-col gap-0.5 text-xs">
@@ -371,7 +371,7 @@ export default function CostExplorer({
         <div className="mt-5 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 p-5 text-white shadow-lg">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <div className="text-xs uppercase tracking-wider text-indigo-200">
+              <div className="text-xs uppercase tracking-wider text-indigo-100">
                 {t.totalLabel}
                 {selectedWardInfo &&
                   ` · ${locale === "ja" ? selectedWardInfo.nameJa : selectedWardInfo.nameEn}`}
@@ -383,7 +383,7 @@ export default function CostExplorer({
             <div className="text-right text-sm text-indigo-100">
               {t.monthsOfRent(result.totalMonthsOfRent.toFixed(1))}
               <br />
-              <span className="text-xs text-indigo-200">{t.typicalRange}</span>
+              <span className="text-xs text-indigo-100">{t.typicalRange}</span>
             </div>
           </div>
 
@@ -455,7 +455,7 @@ export default function CostExplorer({
             />
           ))}
         </ul>
-        <p className="mt-2 text-right text-xs text-slate-400">
+        <p className="mt-2 text-right text-xs text-slate-500 dark:text-slate-400">
           {t.itemsFootnote(result.proratedDays, result.daysInMonth)}
         </p>
       </section>
@@ -476,7 +476,7 @@ function MonthsPicker({
 }) {
   return (
     <div className="col-span-1">
-      <span className="mb-1 block text-xs font-medium text-slate-500">
+      <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
         {label}
       </span>
       <div className="flex rounded-lg border border-slate-300 p-0.5 dark:border-slate-600">
@@ -487,7 +487,7 @@ function MonthsPicker({
             className={`flex-1 rounded-md px-1 py-2 text-xs font-medium transition-colors sm:py-1 ${
               value === m
                 ? "bg-indigo-600 text-white"
-                : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
             {m}
@@ -534,7 +534,7 @@ function LineItemRow({
       >
         <div className="min-w-0 flex-1 break-keep">
           <span className="font-medium">{primary}</span>{" "}
-          <span className="text-xs text-slate-400">{secondary}</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{secondary}</span>
         </div>
         <span
           className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium sm:inline ${style.cls}`}
@@ -545,7 +545,7 @@ function LineItemRow({
           {formatYen(item.amount)}
         </span>
         <span
-          className={`text-slate-300 transition-transform ${open ? "rotate-90" : ""}`}
+          className={`text-slate-500 transition-transform dark:text-slate-400 ${open ? "rotate-90" : ""}`}
         >
           ›
         </span>

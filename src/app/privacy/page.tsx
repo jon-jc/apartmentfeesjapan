@@ -12,7 +12,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 sm:px-6">
       <h1 className="text-2xl font-bold">Privacy Policy</h1>
-      <p className="mt-2 text-xs text-slate-400">Last updated: July 5, 2026</p>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Last updated: July 5, 2026</p>
 
       <div className="mt-6 space-y-6 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         <section>

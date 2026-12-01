@@ -107,8 +107,8 @@ export default async function WardPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav className="pt-6 text-xs text-slate-400">
-        <Link href="/" className="underline hover:text-slate-600">
+      <nav className="pt-6 text-xs text-slate-500 dark:text-slate-400">
+        <Link href="/" className="underline hover:text-slate-600 dark:hover:text-slate-200">
           Tokyo Move-in Cost Calculator
         </Link>{" "}
         / {ward.nameEn}
@@ -117,12 +117,12 @@ export default async function WardPage({ params }: Props) {
       <header className="py-6">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Renting in {ward.nameEn}{" "}
-          <span className="text-slate-400">{ward.nameJa}</span>
+          <span className="text-slate-500 dark:text-slate-400">{ward.nameJa}</span>
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
           {ward.blurb}
         </p>
-        <p className="mt-1 text-xs text-slate-400">🚉 {ward.access}</p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">🚉 {ward.access}</p>
       </header>
 
       {/* rent table */}
@@ -132,7 +132,7 @@ export default async function WardPage({ params }: Props) {
         </h2>
         <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500 dark:bg-slate-800">
+            <thead className="bg-slate-50 text-left text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <tr>
                 <th className="px-4 py-2 font-medium">Layout</th>
                 <th className="px-4 py-2 font-medium">Average rent / month</th>
@@ -143,13 +143,13 @@ export default async function WardPage({ params }: Props) {
                 <tr key={ly}>
                   <td className="px-4 py-2">
                     {ly}{" "}
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {LAYOUT_LABELS[ly]}
                     </span>
                   </td>
                   <td className="px-4 py-2 font-mono">
                     {formatYen(wardRates.rents[ly])}{" "}
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       ({formatMan(wardRates.rents[ly])}円)
                     </span>
                   </td>
@@ -158,7 +158,7 @@ export default async function WardPage({ params }: Props) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-slate-400">
+        <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           {ward.nameEn} ranks <strong>#{rank} of 23 wards</strong> by studio
           rent —{" "}
           {vsAvgPct === 0
@@ -195,7 +195,7 @@ export default async function WardPage({ params }: Props) {
                 <tr key={item.key}>
                   <td className="px-4 py-2 break-keep">
                     {item.nameEn}{" "}
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {item.nameJa}
                     </span>
                   </td>
@@ -240,7 +240,7 @@ export default async function WardPage({ params }: Props) {
 
       {/* internal links to every other ward */}
       <section className="mt-10">
-        <h2 className="mb-3 text-sm font-semibold text-slate-500">
+        <h2 className="mb-3 text-sm font-semibold text-slate-500 dark:text-slate-400">
           Compare with other Tokyo wards
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -248,7 +248,7 @@ export default async function WardPage({ params }: Props) {
             <Link
               key={w.id}
               href={`/wards/${w.id}`}
-              className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700"
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-400"
             >
               {w.nameEn} {w.nameJa}
             </Link>
@@ -256,7 +256,7 @@ export default async function WardPage({ params }: Props) {
         </div>
       </section>
 
-      <footer className="mt-12 border-t border-slate-200 pt-6 text-center text-xs leading-relaxed text-slate-400 dark:border-slate-700">
+      <footer className="mt-12 border-t border-slate-200 pt-6 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400 dark:border-slate-700">
         Estimates for planning only — actual fees vary by property, landlord
         and agency. ·{" "}
         <Link href="/privacy" className="underline">

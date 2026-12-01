@@ -25,7 +25,7 @@ export default function HomeContent({
 
       {/* hero */}
       <header className="py-8 text-center sm:py-12">
-        <p className="mb-2 text-sm font-medium tracking-widest text-indigo-500">
+        <p className="mb-2 text-sm font-medium tracking-widest text-indigo-600 dark:text-indigo-400">
           {t.tagline}
         </p>
         <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">
@@ -73,7 +73,7 @@ export default function HomeContent({
             <Link
               key={w.id}
               href={`/wards/${w.id}`}
-              className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700"
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-500 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:text-slate-400"
             >
               {locale === "ja"
                 ? w.nameJa
@@ -83,13 +83,13 @@ export default function HomeContent({
         </div>
       </section>
 
-      <footer className="mt-12 border-t border-slate-200 pt-6 text-center text-xs leading-relaxed text-slate-400 dark:border-slate-700">
+      <footer className="mt-12 border-t border-slate-200 pt-6 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400 dark:border-slate-700">
         {t.footer1}{" "}
-        <a href="/api/rates" className="underline hover:text-slate-600">
+        <a href="/api/rates" className="underline hover:text-slate-600 dark:hover:text-slate-200">
           {t.footerApi}
         </a>{" "}
         ·{" "}
-        <Link href="/privacy" className="underline hover:text-slate-600">
+        <Link href="/privacy" className="underline hover:text-slate-600 dark:hover:text-slate-200">
           {t.privacy}
         </Link>
         <br />
