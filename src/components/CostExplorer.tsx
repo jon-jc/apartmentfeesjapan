@@ -535,6 +535,11 @@ function LineItemRow({
         <div className="min-w-0 flex-1 break-keep">
           <span className="font-medium">{primary}</span>{" "}
           <span className="text-xs text-slate-500 dark:text-slate-400">{secondary}</span>
+          {/* The pill below is sm:inline only, so without this the category —
+              whether the money comes back — is invisible on a phone. */}
+          <span className="block text-[10px] text-slate-500 dark:text-slate-400 sm:hidden">
+            {categoryLabel(t, item.category)}
+          </span>
         </div>
         <span
           className={`hidden shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium sm:inline ${style.cls}`}
