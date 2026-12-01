@@ -182,7 +182,7 @@ export default async function WardPage({ params }: Props) {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
               {example.items.map((item) => (
                 <tr key={item.key}>
-                  <td className="px-4 py-2">
+                  <td className="px-4 py-2 break-keep">
                     {item.nameEn}{" "}
                     <span className="text-xs text-slate-400">
                       {item.nameJa}
