@@ -60,7 +60,7 @@ export function LanguageToggle() {
           key={l}
           onClick={() => setLocale(l)}
           aria-pressed={locale === l}
-          className={`rounded-full px-3 py-1 font-medium transition-colors ${
+          className={`rounded-full px-3.5 py-2 font-medium transition-colors sm:px-3 sm:py-1 ${
             locale === l
               ? "bg-indigo-600 text-white"
               : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"

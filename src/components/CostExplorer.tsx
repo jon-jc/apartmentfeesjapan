@@ -146,7 +146,7 @@ export default function CostExplorer({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">
             {t.mapHeading}{" "}
-            <span className="text-sm font-normal text-slate-400">
+            <span className="block text-sm font-normal text-slate-400 sm:inline">
               {t.mapSub}
             </span>
           </h2>
@@ -155,7 +155,7 @@ export default function CostExplorer({
               <button
                 key={ly}
                 onClick={() => switchLayout(ly)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                className={`rounded-md px-3 py-2 font-medium transition-colors sm:px-2.5 sm:py-1 ${
                   layout === ly
                     ? "bg-indigo-600 text-white"
                     : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
@@ -238,7 +238,7 @@ export default function CostExplorer({
         </h2>
 
         {/* inputs */}
-        <div className="grid grid-cols-2 gap-3 text-sm">
+        <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <label className="col-span-1">
             <span className="mb-1 block text-xs font-medium text-slate-500">
               {t.rentLabel}
@@ -333,10 +333,11 @@ export default function CostExplorer({
             <span className="mb-1 block text-xs font-medium text-slate-500">
               {t.addonsLabel}
             </span>
-            <div className="flex flex-col gap-1 text-xs">
-              <label className="flex items-center gap-1.5">
+            <div className="flex flex-col gap-0.5 text-xs">
+              <label className="flex items-center gap-2 py-1.5">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 shrink-0 accent-indigo-600"
                   checked={sanitization > 0}
                   onChange={(e) =>
                     setSanitization(e.target.checked ? DEFAULTS.sanitization : 0)
@@ -344,9 +345,10 @@ export default function CostExplorer({
                 />
                 {t.sanitizationAddon}
               </label>
-              <label className="flex items-center gap-1.5">
+              <label className="flex items-center gap-2 py-1.5">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 shrink-0 accent-indigo-600"
                   checked={supportService > 0}
                   onChange={(e) =>
                     setSupportService(
@@ -477,7 +479,7 @@ function MonthsPicker({
           <button
             key={m}
             onClick={() => onChange(m)}
-            className={`flex-1 rounded-md px-1 py-1 text-xs font-medium transition-colors ${
+            className={`flex-1 rounded-md px-1 py-2 text-xs font-medium transition-colors sm:py-1 ${
               value === m
                 ? "bg-indigo-600 text-white"
                 : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
