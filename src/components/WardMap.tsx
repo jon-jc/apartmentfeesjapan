@@ -37,6 +37,7 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
   const shapes = (wardGeo as { viewBox: string; wards: WardShape[] }).wards;
   const viewBox = (wardGeo as { viewBox: string }).viewBox;
   const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const { locale } = useLocale();
   const t9 = STRINGS[locale];
 
@@ -52,33 +53,52 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
     return Math.sqrt((v - min) / (max - min));
   };
 
-  const active = hovered ?? selected;
+  const active = hovered ?? focused ?? selected;
   const activeWard = active ? WARD_BY_ID[active] : null;
 
   return (
     <div className="relative">
       <svg
         viewBox={viewBox}
-        role="img"
-        aria-label="Map of Tokyo's 23 wards colored by average rent"
+        role="group"
+        aria-label={t9.mapAriaLabel}
         className="w-full h-auto select-none"
       >
         {shapes.map((w) => {
           const isActive = w.id === selected;
           const isHover = w.id === hovered;
+          const isFocus = w.id === focused;
+          const rent = rents[w.id];
+          const wardName = locale === "ja" ? w.nameJa : w.nameEn;
           return (
             <path
               key={w.id}
               d={w.path}
               fill={scaleColor(t(w.id))}
-              stroke={isActive ? "#f59e0b" : "#ffffff"}
-              strokeWidth={isActive ? 3 : isHover ? 2 : 1}
+              stroke={isActive || isFocus ? "#f59e0b" : "#ffffff"}
+              strokeWidth={isActive || isFocus ? 3 : isHover ? 2 : 1}
               className="cursor-pointer transition-[fill-opacity] duration-150"
               fillOpacity={isHover ? 0.75 : 1}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isActive}
+              aria-label={
+                rent != null ? `${wardName} ${formatMan(rent)}` : wardName
+              }
               onMouseEnter={() => setHovered(w.id)}
               onMouseLeave={() => setHovered(null)}
+              onFocus={() => setFocused(w.id)}
+              onBlur={() => setFocused(null)}
               onClick={() => onSelect(w.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  // Space would otherwise scroll the page as well
+                  e.preventDefault();
+                  onSelect(w.id);
+                }
+              }}
             >
+              {/* aria-label wins for assistive tech; <title> is the mouse tooltip */}
               <title>{`${w.nameEn} ${w.nameJa}`}</title>
             </path>
           );
@@ -124,6 +144,10 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
         </span>
       </div>
 
+      <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        {t9.mapHint}
+      </p>
+
       {/* hover/selection info card */}
       <div className="mt-3 min-h-[5.5rem] rounded-xl border border-slate-200 bg-white/70 p-3 text-sm dark:border-slate-700 dark:bg-slate-800/70">
         {activeWard ? (
@@ -160,7 +184,7 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
             </p>
           </div>
         ) : (
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t9.mapHint}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">&nbsp;</p>
         )}
       </div>
     </div>

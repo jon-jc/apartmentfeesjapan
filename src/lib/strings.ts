@@ -19,7 +19,9 @@ const en = {
   mapHeading: "Where are you looking?",
   mapSub: "Tokyo 23 wards · average rent",
   mapHint:
-    "Hover a ward to preview average rent — click to load it into the calculator.",
+    "Tap or click a ward to load its average rent into the calculator. By keyboard: Tab to a ward, then press Enter.",
+  mapAriaLabel:
+    "Map of Tokyo's 23 wards, shaded by average rent. Select a ward to load its average rent into the calculator.",
   perMonth: "/mo",
   avg: "avg",
 
@@ -183,7 +185,9 @@ const ja: typeof en = {
   mapHeading: "どのエリアで探す？",
   mapSub: "東京23区・平均家賃",
   mapHint:
-    "区にカーソルを合わせると平均家賃を表示。クリックすると計算機に反映されます。",
+    "区をタップ／クリックすると、その区の平均家賃が計算機に反映されます。キーボードの場合はTabで区を選び、Enterを押してください。",
+  mapAriaLabel:
+    "東京23区の平均家賃マップ。区を選ぶと、その区の平均家賃が計算機に読み込まれます。",
   perMonth: "/月",
   avg: "平均",
 
