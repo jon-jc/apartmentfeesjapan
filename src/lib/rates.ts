@@ -11,20 +11,37 @@ const UA =
 /** Minimum wards a parse must yield before we trust a live source */
 const MIN_WARDS = 20;
 
+/** Pauses before the second and third attempt at a page */
+const RETRY_DELAYS_MS = [800, 2500];
+
+/**
+ * Fetch a page, retrying a couple of times. LIFULL HOME'S intermittently
+ * answers a perfectly good request with an empty HTTP 202 bot-challenge and
+ * serves the real page on the next try; with a single attempt per day, one
+ * unlucky response cost the whole day's cross-check.
+ *
+ * Deliberately `no-store`: the assembled payload is already cached for a day
+ * by unstable_cache below, so this adds no upstream traffic, and Next's fetch
+ * cache would otherwise hold on to the 202 and hand it back to the retries.
+ */
 async function fetchHtml(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, {
-      headers: { "user-agent": UA, "accept-language": "ja,en;q=0.8" },
-      // Revalidate upstream at most daily; keeps us a polite, low-volume client
-      next: { revalidate: REFRESH_SECONDS },
-      signal: AbortSignal.timeout(15000),
-    });
-    // must be a real 200 — HOME'S serves empty 202 challenge responses to bots
-    if (res.status !== 200) return null;
-    return await res.text();
-  } catch {
-    return null;
+  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) {
+      await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt - 1]));
+    }
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": UA, "accept-language": "ja,en;q=0.8" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      });
+      // Only a real 200 counts; anything else is worth another attempt
+      if (res.status === 200) return await res.text();
+    } catch {
+      // network error or timeout: fall through to the next attempt
+    }
   }
+  return null;
 }
 
 /** Extract 「◯◯区 … N.N万円」 pairs from a market-rate page (used for HOME'S) */
