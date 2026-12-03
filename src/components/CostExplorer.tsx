@@ -60,11 +60,13 @@ export default function CostExplorer({
   const [layout, setLayout] = useState<Layout>("1K");
   const [selected, setSelected] = useState<string | null>("nakano");
 
-  const [rent, setRent] = useState<number>(
-    initialRates.rates.find((r) => r.wardId === "nakano")?.rents["1K"] ?? 72000
-  );
+  // Seed both fields from the same starting rent, so the management fee is
+  // never an estimate for a different figure than the one shown beside it.
+  const initialRent =
+    initialRates.rates.find((r) => r.wardId === "nakano")?.rents["1K"] ?? 90000;
+  const [rent, setRent] = useState<number>(initialRent);
   const [managementFee, setManagementFee] = useState<number>(
-    estimateManagementFee(72000)
+    estimateManagementFee(initialRent)
   );
   const [moveInDate, setMoveInDate] = useState<string>(todayPlus(30));
   const [shikikinMonths, setShikikinMonths] = useState(DEFAULTS.shikikinMonths);

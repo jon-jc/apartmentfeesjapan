@@ -32,7 +32,7 @@ const en = {
   baselineFrom: (date: string) =>
     `(live sources unreachable) · calibrated ${date}`,
   dataExplain:
-    "Studio (1R/1K/1DK) averages come straight from SUUMO's daily market page; 1LDK/2LDK figures are estimated from each ward's price structure.",
+    "Averages for rental mansions (concrete apartment buildings), as measured by SUUMO for each layout and refreshed daily. Wood-frame apartments typically rent for less.",
   crossCheck: (ward: string) =>
     `Cross-check — LIFULL HOME'S all-layout average for ${ward}:`,
 
@@ -100,7 +100,7 @@ const en = {
     },
     {
       q: "How accurate is the map data?",
-      a: "Studio (1R/1K/1DK) averages are fetched daily from SUUMO's public market-rate page — Japan's largest listing site — and cross-checked against LIFULL HOME'S. 1LDK and 2LDK figures are estimated from each ward's price structure, so treat them as a starting point, not a quote. Actual listings vary heavily with building age, distance to station and floor.",
+      a: "Every figure is an average SUUMO — Japan's largest listing site — publishes for that ward and layout, read daily from its market-rate page. They cover rental mansions (concrete apartment buildings); wood-frame apartments usually run cheaper, and LIFULL HOME'S, which counts listings differently, tends to report higher averages. Treat each number as the middle of a wide range, not a quote: building age, distance to the station and floor move real listings a long way in either direction.",
     },
   ],
 
@@ -197,7 +197,7 @@ const ja: typeof en = {
   baselineData: "基準データセット",
   baselineFrom: (date: string) => `（ライブ取得不可）· ${date}時点`,
   dataExplain:
-    "ワンルーム/1K/1DKの平均はSUUMOの相場ページから毎日取得。1LDK/2LDKは各区の価格構造からの推計値です。",
+    "SUUMOが間取りごとに集計した賃貸マンションの平均家賃で、毎日更新されます。木造アパートは一般にこれより安くなります。",
   crossCheck: (ward: string) =>
     `参考 — LIFULL HOME'S の${ward}全間取り平均:`,
 
@@ -265,7 +265,7 @@ const ja: typeof en = {
     },
     {
       q: "地図のデータはどれくらい正確？",
-      a: "ワンルーム/1K/1DKの平均は日本最大の物件サイトSUUMOの公開相場ページから毎日取得し、LIFULL HOME'Sと照合しています。1LDK/2LDKは各区の価格構造から推計した参考値です。実際の家賃は築年数・駅距離・階数で大きく変わります。",
+      a: "すべての数値は、日本最大の物件サイトSUUMOが区・間取りごとに公表している平均家賃で、相場ページから毎日取得しています。対象は賃貸マンションで、木造アパートは一般にこれより安く、集計方法の異なるLIFULL HOME'Sはより高い平均を示す傾向があります。各数値は見積もりではなく、幅のある相場の目安としてご覧ください。実際の家賃は築年数・駅距離・階数で大きく変わります。",
     },
   ],
 
