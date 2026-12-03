@@ -23,6 +23,7 @@ const en = {
   mapAriaLabel:
     "Map of Tokyo's 23 wards, shaded by average rent. Select a ward to load its average rent into the calculator.",
   perMonth: "/mo",
+  layoutGroupLabel: "Apartment layout",
   legendCaption: (layout: string) =>
     `Average monthly rent for a ${layout}, cheapest ward to most expensive. The marker is the selected ward.`,
   avg: "avg",
@@ -191,6 +192,7 @@ const ja: typeof en = {
   mapAriaLabel:
     "東京23区の平均家賃マップ。区を選ぶと、その区の平均家賃が計算機に読み込まれます。",
   perMonth: "/月",
+  layoutGroupLabel: "間取り",
   legendCaption: (layout: string) =>
     `${layout}の平均家賃（月額）。最も安い区から最も高い区まで。マーカーは選択中の区です。`,
   avg: "平均",
