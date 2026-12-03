@@ -24,6 +24,9 @@ const en = {
     "Map of Tokyo's 23 wards, shaded by average rent. Select a ward to load its average rent into the calculator.",
   perMonth: "/mo",
   layoutGroupLabel: "Apartment layout",
+  replacedNotice: (amount: string) =>
+    `Your ${amount} rent was replaced with the average for this selection.`,
+  undo: "Undo",
   legendCaption: (layout: string, building: string) =>
     `Average monthly rent for a ${layout} (${building.toLowerCase()}), cheapest ward to most expensive. The marker is the selected ward.`,
   buildingGroupLabel: "Building type",
@@ -200,6 +203,9 @@ const ja: typeof en = {
     "東京23区の平均家賃マップ。区を選ぶと、その区の平均家賃が計算機に読み込まれます。",
   perMonth: "/月",
   layoutGroupLabel: "間取り",
+  replacedNotice: (amount: string) =>
+    `入力した家賃${amount}を、選択中の条件の平均に置き換えました。`,
+  undo: "元に戻す",
   legendCaption: (layout: string, building: string) =>
     `${layout}（${building}）の平均家賃（月額）。最も安い区から最も高い区まで。マーカーは選択中の区です。`,
   buildingGroupLabel: "建物種別",

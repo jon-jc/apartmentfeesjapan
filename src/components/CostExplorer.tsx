@@ -76,6 +76,13 @@ export default function CostExplorer({
 
   const [layout, setLayout] = useState<Layout>("1K");
   const [building, setBuilding] = useState<BuildingType>("mansion");
+  /** True once the user has typed their own rent or management fee */
+  const [edited, setEdited] = useState(false);
+  /** The typed figures a ward/layout/building change just overwrote, if any */
+  const [replaced, setReplaced] = useState<{
+    rent: number;
+    managementFee: number;
+  } | null>(null);
   const [selected, setSelected] = useState<string | null>("nakano");
 
   // Seed both fields from the same starting rent, so the management fee is
@@ -134,9 +141,26 @@ export default function CostExplorer({
     if (avg == null && wardId !== selected) return;
     setSelected(wardId);
     if (avg) {
+      // Loading an average is the point of picking a ward, so it goes ahead —
+      // but if it lands on figures the user typed, keep them one click away.
+      const nextFee = estimateManagementFee(avg);
+      setReplaced(
+        edited && (rent !== avg || managementFee !== nextFee)
+          ? { rent, managementFee }
+          : null
+      );
+      setEdited(false);
       setRent(avg);
-      setManagementFee(estimateManagementFee(avg));
+      setManagementFee(nextFee);
     }
+  };
+
+  const undoReplace = () => {
+    if (!replaced) return;
+    setRent(replaced.rent);
+    setManagementFee(replaced.managementFee);
+    setEdited(true);
+    setReplaced(null);
   };
 
   const switchLayout = (ly: Layout) => {
@@ -367,7 +391,11 @@ export default function CostExplorer({
                 step={1000}
                 min={0}
                 value={rent}
-                onChange={(e) => setRent(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => {
+                    setRent(Math.max(0, Number(e.target.value) || 0));
+                    setEdited(true);
+                    setReplaced(null);
+                  }}
                 className="w-full bg-transparent px-1 py-1.5 outline-none"
               />
                 {/* Listings quote rent in 万 (ten-thousands), so show the figure
@@ -391,13 +419,30 @@ export default function CostExplorer({
                 step={1000}
                 min={0}
                 value={managementFee}
-                onChange={(e) =>
-                  setManagementFee(Math.max(0, Number(e.target.value) || 0))
-                }
+                onChange={(e) => {
+                  setManagementFee(Math.max(0, Number(e.target.value) || 0));
+                  setEdited(true);
+                  setReplaced(null);
+                }}
                 className="w-full bg-transparent px-1 py-1.5 outline-none"
               />
             </div>
           </label>
+          {replaced && (
+            <p
+              role="status"
+              className="col-span-1 -mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:bg-amber-900/30 dark:text-amber-100 sm:col-span-2"
+            >
+              <span>{t.replacedNotice(formatYen(replaced.rent))}</span>
+              <button
+                type="button"
+                onClick={undoReplace}
+                className="font-semibold underline underline-offset-2"
+              >
+                {t.undo}
+              </button>
+            </p>
+          )}
           <label className="col-span-1">
             <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
               {t.dateLabel}
