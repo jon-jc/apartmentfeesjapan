@@ -1,11 +1,16 @@
-export type Layout = "1K" | "1LDK" | "2LDK";
+/**
+ * Layout buckets, matching the ones SUUMO publishes market averages for.
+ * Each is a measured figure — none is derived from another.
+ */
+export type Layout = "1R" | "1K" | "1LDK" | "2LDK";
 
-export const LAYOUTS: Layout[] = ["1K", "1LDK", "2LDK"];
+export const LAYOUTS: Layout[] = ["1R", "1K", "1LDK", "2LDK"];
 
 export const LAYOUT_LABELS: Record<Layout, string> = {
-  "1K": "1R / 1K studio",
-  "1LDK": "1LDK / 2K",
-  "2LDK": "2LDK / 3K",
+  "1R": "Studio, no separate kitchen",
+  "1K": "1K / 1DK",
+  "1LDK": "1LDK / 2K / 2DK",
+  "2LDK": "2LDK / 3K / 3DK",
 };
 
 export interface WardInfo {
@@ -23,10 +28,10 @@ export interface WardInfo {
 /** Per-ward market rates served by /api/rates */
 export interface WardRates {
   wardId: string;
-  /** Estimated average monthly rent in yen, by layout */
+  /** Average monthly rent in yen, by layout */
   rents: Record<Layout, number>;
-  /** Raw live studio average from SUUMO in yen, if the live fetch succeeded */
-  suumoStudio?: number;
+  /** Layouts whose figure came from today's live fetch rather than the baseline snapshot */
+  liveLayouts: Layout[];
   /** Cross-check aggregate average from LIFULL HOME'S in yen, if available */
   homesAverage?: number;
 }

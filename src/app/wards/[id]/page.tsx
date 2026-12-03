@@ -164,11 +164,12 @@ export default async function WardPage({ params }: Props) {
           {vsAvgPct === 0
             ? "right at the 23-ward average"
             : `${Math.abs(vsAvgPct)}% ${vsAvgPct > 0 ? "above" : "below"} the 23-ward average`}
-          . Studio figures{" "}
+          . Figures{" "}
           {rates.source === "live"
             ? `updated ${updated} from SUUMO's public market data`
             : `from our baseline dataset (${updated})`}
-          ; 1LDK/2LDK estimated from the ward&apos;s price structure.
+          . These are averages for rental mansions (concrete apartment
+          buildings); wood-frame apartments typically rent for less.
         </p>
       </section>
 

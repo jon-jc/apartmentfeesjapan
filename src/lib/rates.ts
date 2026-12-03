@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { WARDS, WARD_BY_JA, BASELINE_DATE } from "@/data/wardInfo";
-import type { Layout, RatesPayload, WardRates } from "@/lib/types";
+import { LAYOUTS, type Layout, type RatesPayload, type WardRates } from "@/lib/types";
 
 /** Refresh live market data at most once per day */
 export const REFRESH_SECONDS = 60 * 60 * 24;
@@ -27,11 +27,12 @@ async function fetchHtml(url: string): Promise<string | null> {
   }
 }
 
-/** Extract 「◯◯区 … N.N万円」 pairs from a market-rate page */
+/** Extract 「◯◯区 … N.N万円」 pairs from a market-rate page (used for HOME'S) */
 function parseWardPrices(html: string): Map<string, number> {
   const out = new Map<string, number>();
-  // allow markup like </span> between the number and 万円 (HOME'S wraps the digits)
-  const re = /([一-鿿]+区)[\s\S]{0,250}?([0-9]+(?:\.[0-9]+)?)\s*(?:<\/span>)?\s*万円/g;
+  // Allow markup between the number and 万円 (HOME'S wraps the digits in a span)
+  const re =
+    /([一-鿿]+区)[\s\S]{0,250}?([0-9]+(?:\.[0-9]+)?)\s*(?:<\/span>)?\s*万円/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
     const ward = WARD_BY_JA[m[1]];
@@ -42,15 +43,71 @@ function parseWardPrices(html: string): Map<string, number> {
   return out;
 }
 
+/** SUUMO's layout bucket names, mapped onto ours */
+const SUUMO_BUCKETS: Record<string, Layout> = {
+  ワンルーム: "1R",
+  "1K/1DK": "1K",
+  "1LDK/2K/2DK": "1LDK",
+  "2LDK/3K/3DK": "2LDK",
+};
+
+/** Plausible monthly rent for a Tokyo ward average, in yen. Anything outside is a parse error. */
+const MIN_RENT = 30_000;
+const MAX_RENT = 1_500_000;
+
+type SuumoRents = Map<string, Partial<Record<Layout, number>>>;
+
 /**
- * SUUMO 賃貸相場 for Tokyo — per-ward average rent for studio-class
- * (1R/1K/1DK) listings. This is the daily live anchor.
+ * SUUMO 賃貸相場 for Tokyo. The page embeds its sortable table as JSON
+ * (#js-sortMatrix-data): for each building type, every municipality's average
+ * rent in five layout buckets. We read the rental-mansion (concrete apartment
+ * building) series, so every layout is a figure SUUMO measured — nothing is
+ * scaled or inferred from another layout.
+ *
+ * Exported for the parser's own sanity checks; not used elsewhere.
  */
-async function fetchSuumoStudio(): Promise<Map<string, number> | null> {
+export function parseSuumoMatrix(html: string): SuumoRents | null {
+  const m = html.match(
+    /<script id="js-sortMatrix-data" type="application\/json">\s*([\s\S]*?)\s*<\/script>/
+  );
+  if (!m) return null;
+
+  let matrix: unknown;
+  try {
+    matrix = JSON.parse(m[1]);
+  } catch {
+    return null;
+  }
+  const mansion = (matrix as { mansion?: unknown })?.mansion;
+  if (!mansion || typeof mansion !== "object") return null;
+
+  const out: SuumoRents = new Map();
+  for (const entry of Object.values(mansion as Record<string, unknown>)) {
+    const e = entry as { name?: unknown; data?: unknown };
+    if (typeof e?.name !== "string" || !Array.isArray(e.data)) continue;
+    const ward = WARD_BY_JA[e.name];
+    if (!ward) continue; // the series also covers the Tama cities and islands
+
+    const rents: Partial<Record<Layout, number>> = {};
+    for (const cell of e.data as { name?: unknown; val?: unknown }[]) {
+      const layout =
+        typeof cell?.name === "string" ? SUUMO_BUCKETS[cell.name] : undefined;
+      // Buckets with too few listings are published as "-"
+      if (!layout || typeof cell.val !== "number") continue;
+      const yen = Math.round(cell.val * 10000);
+      if (yen >= MIN_RENT && yen <= MAX_RENT) rents[layout] = yen;
+    }
+    out.set(ward.id, rents);
+  }
+
+  // Trust the source only if it covers nearly every ward with a 1K figure
+  const covered = [...out.values()].filter((r) => r["1K"] != null).length;
+  return covered >= MIN_WARDS ? out : null;
+}
+
+async function fetchSuumo(): Promise<SuumoRents | null> {
   const html = await fetchHtml("https://suumo.jp/chintai/soba/tokyo/");
-  if (!html) return null;
-  const parsed = parseWardPrices(html);
-  return parsed.size >= MIN_WARDS ? parsed : null;
+  return html ? parseSuumoMatrix(html) : null;
 }
 
 /**
@@ -67,43 +124,34 @@ async function fetchHomesAverage(): Promise<Map<string, number> | null> {
 }
 
 /**
- * Assemble per-ward rates. Live SUUMO studio averages anchor the 1K figure;
- * 1LDK/2LDK are estimated by scaling the live anchor with each ward's
- * baseline layout ratios. Any ward or layout without live data falls back
- * to the curated baseline.
+ * Assemble per-ward rates. Each layout takes SUUMO's live measured average for
+ * that layout; a layout SUUMO did not publish today (or a failed fetch) falls
+ * back to the baseline snapshot for that one cell, and is reported as such.
  */
 async function assembleRates(): Promise<RatesPayload> {
-  const [suumo, homes] = await Promise.all([
-    fetchSuumoStudio(),
-    fetchHomesAverage(),
-  ]);
+  const [suumo, homes] = await Promise.all([fetchSuumo(), fetchHomesAverage()]);
 
   const liveSources: string[] = [];
   if (suumo) liveSources.push("SUUMO");
   if (homes) liveSources.push("LIFULL HOME'S");
 
   const rates: WardRates[] = WARDS.map((w) => {
-    const live1K = suumo?.get(w.id);
+    const live = suumo?.get(w.id) ?? {};
     const rents = {} as Record<Layout, number>;
-    if (live1K) {
-      // Scale the live studio anchor by this ward's baseline layout ratios,
-      // rounded to the nearest 1000 yen.
-      rents["1K"] = live1K;
-      rents["1LDK"] =
-        Math.round((live1K * w.baseline["1LDK"]) / w.baseline["1K"] / 1000) *
-        1000;
-      rents["2LDK"] =
-        Math.round((live1K * w.baseline["2LDK"]) / w.baseline["1K"] / 1000) *
-        1000;
-    } else {
-      rents["1K"] = w.baseline["1K"];
-      rents["1LDK"] = w.baseline["1LDK"];
-      rents["2LDK"] = w.baseline["2LDK"];
+    const liveLayouts: Layout[] = [];
+    for (const layout of LAYOUTS) {
+      const v = live[layout];
+      if (v != null) {
+        rents[layout] = v;
+        liveLayouts.push(layout);
+      } else {
+        rents[layout] = w.baseline[layout];
+      }
     }
     return {
       wardId: w.id,
       rents,
-      suumoStudio: live1K,
+      liveLayouts,
       homesAverage: homes?.get(w.id),
     };
   });
@@ -122,6 +170,6 @@ async function assembleRates(): Promise<RatesPayload> {
  * so every visitor sees the same day's figures and upstream sites are hit
  * at most once per day per source.
  */
-export const getMarketRates = unstable_cache(assembleRates, ["market-rates"], {
+export const getMarketRates = unstable_cache(assembleRates, ["market-rates-v2"], {
   revalidate: REFRESH_SECONDS,
 });
