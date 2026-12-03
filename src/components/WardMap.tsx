@@ -49,8 +49,10 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
   const t = (wardId: string) => {
     const v = rents[wardId];
     if (v == null || max === min) return 0.5;
-    // sqrt eases the skew from Minato/Chiyoda outliers
-    return Math.sqrt((v - min) / (max - min));
+    // Linear, so a ward's colour sits exactly where the legend says its rent
+    // does. (A square-root curve used to spread the cheap wards apart, but it
+    // painted them up to 25 points further along the scale than their value.)
+    return (v - min) / (max - min);
   };
 
   const active = hovered ?? focused ?? selected;
@@ -77,8 +79,7 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
               fill={scaleColor(t(w.id))}
               stroke={isActive || isFocus ? "#f59e0b" : "#ffffff"}
               strokeWidth={isActive || isFocus ? 3 : isHover ? 2 : 1}
-              className="cursor-pointer transition-[fill-opacity] duration-150"
-              fillOpacity={isHover ? 0.75 : 1}
+              className="cursor-pointer"
               role="button"
               tabIndex={0}
               aria-pressed={isActive}
@@ -127,21 +128,33 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
           })()}
       </svg>
 
-      {/* legend */}
-      <div className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <span>{formatMan(min)}</span>
+      {/* legend: same linear scale as the fills, with units and a marker
+          for the selected ward */}
+      <div className="mt-2">
         <div
-          className="h-2 flex-1 rounded-full"
+          className="relative h-2 rounded-full"
           style={{
-            background: `linear-gradient(to right, ${scaleColor(0)}, ${scaleColor(
-              0.5
-            )}, ${scaleColor(1)})`,
+            background: `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1]
+              .map((x) => `${scaleColor(x)} ${x * 100}%`)
+              .join(", ")})`,
           }}
-        />
-        <span>{formatMan(max)}</span>
-        <span className="ml-1 whitespace-nowrap">
-          {t9.avg} {layout}
-        </span>
+        >
+          {selected && rents[selected] != null && (
+            <span
+              aria-hidden
+              className="absolute -top-1 h-4 w-1 -translate-x-1/2 rounded-full bg-slate-900 ring-2 ring-white dark:bg-white dark:ring-slate-900"
+              style={{ left: `${t(selected) * 100}%` }}
+            />
+          )}
+        </div>
+        <div className="mt-1 flex justify-between text-xs tabular-nums text-slate-500 dark:text-slate-400">
+          <span>{formatMan(min)}円</span>
+          <span>{formatMan((min + max) / 2)}円</span>
+          <span>{formatMan(max)}円</span>
+        </div>
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          {t9.legendCaption(layout)}
+        </p>
       </div>
 
       <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
