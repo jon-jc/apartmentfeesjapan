@@ -13,6 +13,15 @@ export const LAYOUT_LABELS: Record<Layout, string> = {
   "2LDK": "2LDK / 3K / 3DK",
 };
 
+/**
+ * マンション (mansion): a concrete or steel-frame apartment building.
+ * アパート (apartment): a wood or light-steel-frame one, usually two storeys
+ * and noticeably cheaper. Listing sites report the two separately.
+ */
+export type BuildingType = "mansion" | "apartment";
+
+export const BUILDING_TYPES: BuildingType[] = ["mansion", "apartment"];
+
 export interface WardInfo {
   id: string;
   nameEn: string;
@@ -32,6 +41,12 @@ export interface WardRates {
   rents: Record<Layout, number>;
   /** Layouts whose figure came from today's live fetch rather than the baseline snapshot */
   liveLayouts: Layout[];
+  /**
+   * Live averages for wood-frame apartments. No baseline exists for these, so
+   * a layout is simply absent when SUUMO has too few listings to publish one
+   * or when the live fetch failed.
+   */
+  apartmentRents: Partial<Record<Layout, number>>;
   /** Cross-check aggregate average from LIFULL HOME'S in yen, if available */
   homesAverage?: number;
 }

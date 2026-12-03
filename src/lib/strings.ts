@@ -24,8 +24,15 @@ const en = {
     "Map of Tokyo's 23 wards, shaded by average rent. Select a ward to load its average rent into the calculator.",
   perMonth: "/mo",
   layoutGroupLabel: "Apartment layout",
-  legendCaption: (layout: string) =>
-    `Average monthly rent for a ${layout}, cheapest ward to most expensive. The marker is the selected ward.`,
+  legendCaption: (layout: string, building: string) =>
+    `Average monthly rent for a ${layout} (${building.toLowerCase()}), cheapest ward to most expensive. The marker is the selected ward.`,
+  buildingGroupLabel: "Building type",
+  buildingLabels: { mansion: "Mansion", apartment: "Apartment" },
+  buildingHints: {
+    mansion: "マンション — a concrete or steel-frame apartment building",
+    apartment: "アパート — a wood or light-steel-frame building, usually cheaper",
+  },
+  noData: "no data",
   avg: "avg",
 
   liveData: "Live market data",
@@ -35,7 +42,7 @@ const en = {
   baselineFrom: (date: string) =>
     `(live sources unreachable) · calibrated ${date}`,
   dataExplain:
-    "Averages for rental mansions (concrete apartment buildings), as measured by SUUMO for each layout and refreshed daily. Wood-frame apartments typically rent for less.",
+    "Averages SUUMO measures for each ward, layout and building type, refreshed daily. A “mansion” (マンション) is a concrete apartment building; an “apartment” (アパート) is wood or light-steel frame and usually cheaper.",
   crossCheck: (ward: string) =>
     `Cross-check — LIFULL HOME'S all-layout average for ${ward}:`,
 
@@ -193,8 +200,15 @@ const ja: typeof en = {
     "東京23区の平均家賃マップ。区を選ぶと、その区の平均家賃が計算機に読み込まれます。",
   perMonth: "/月",
   layoutGroupLabel: "間取り",
-  legendCaption: (layout: string) =>
-    `${layout}の平均家賃（月額）。最も安い区から最も高い区まで。マーカーは選択中の区です。`,
+  legendCaption: (layout: string, building: string) =>
+    `${layout}（${building}）の平均家賃（月額）。最も安い区から最も高い区まで。マーカーは選択中の区です。`,
+  buildingGroupLabel: "建物種別",
+  buildingLabels: { mansion: "マンション", apartment: "アパート" },
+  buildingHints: {
+    mansion: "マンション — 鉄筋コンクリート造・鉄骨造の集合住宅",
+    apartment: "アパート — 木造・軽量鉄骨造。一般に家賃は安め",
+  },
+  noData: "データなし",
   avg: "平均",
 
   liveData: "ライブ相場データ",
@@ -203,7 +217,7 @@ const ja: typeof en = {
   baselineData: "基準データセット",
   baselineFrom: (date: string) => `（ライブ取得不可）· ${date}時点`,
   dataExplain:
-    "SUUMOが間取りごとに集計した賃貸マンションの平均家賃で、毎日更新されます。木造アパートは一般にこれより安くなります。",
+    "SUUMOが区・間取り・建物種別ごとに集計した平均家賃で、毎日更新されます。マンションは鉄筋コンクリート造など、アパートは木造・軽量鉄骨造で、一般にアパートの方が安くなります。",
   crossCheck: (ward: string) =>
     `参考 — LIFULL HOME'S の${ward}全間取り平均:`,
 
