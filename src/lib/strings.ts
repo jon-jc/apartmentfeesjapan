@@ -65,7 +65,7 @@ const en = {
 
   totalLabel: "Total move-in cost",
   monthsOfRent: (x: string) => `≈ ${x}× monthly rent`,
-  typicalRange: "(typical range is 4.5–6×)",
+  negotiatedMultiple: (x: string) => `(${x}× if negotiated well)`,
   catRefundable: "Refundable",
   catPrepaid: "Rent paid ahead",
   catGone: "Never comes back",
@@ -232,7 +232,7 @@ const ja: typeof en = {
 
   totalLabel: "初期費用 合計",
   monthsOfRent: (x: string) => `家賃の約${x}ヶ月分`,
-  typicalRange: "（相場は4.5〜6ヶ月分）",
+  negotiatedMultiple: (x: string) => `（上手に交渉すれば約${x}ヶ月分）`,
   catRefundable: "返金あり",
   catPrepaid: "前払い家賃",
   catGone: "戻らないお金",
