@@ -5,7 +5,7 @@ import wardGeo from "@/data/tokyoWards.json";
 import { WARD_BY_ID } from "@/data/wardInfo";
 import { useLocale } from "@/lib/i18n";
 import { STRINGS } from "@/lib/strings";
-import type { Layout } from "@/lib/types";
+import type { BuildingType, Layout } from "@/lib/types";
 import { formatMan } from "@/lib/format";
 
 interface WardShape {
@@ -21,6 +21,7 @@ interface Props {
   /** rent in yen per wardId for the currently selected layout */
   rents: Record<string, number>;
   layout: Layout;
+  building: BuildingType;
   selected: string | null;
   onSelect: (wardId: string) => void;
 }
@@ -33,7 +34,13 @@ function scaleColor(t: number): string {
   return `hsl(${h} ${s}% ${l}%)`;
 }
 
-export default function WardMap({ rents, layout, selected, onSelect }: Props) {
+export default function WardMap({
+  rents,
+  layout,
+  building,
+  selected,
+  onSelect,
+}: Props) {
   const shapes = (wardGeo as { viewBox: string; wards: WardShape[] }).wards;
   const viewBox = (wardGeo as { viewBox: string }).viewBox;
   const [hovered, setHovered] = useState<string | null>(null);
@@ -79,7 +86,9 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
             <path
               key={w.id}
               d={w.path}
-              fill={scaleColor(t(w.id))}
+              // No published figure: a neutral grey, never a colour off the scale
+              fill={rent != null ? scaleColor(t(w.id)) : "#94a3b8"}
+              fillOpacity={rent != null ? 1 : 0.35}
               stroke={isActive || isFocus ? "#f59e0b" : "#ffffff"}
               strokeWidth={isActive || isFocus ? 3 : isHover ? 2 : 1}
               className="cursor-pointer"
@@ -87,7 +96,9 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
               tabIndex={0}
               aria-pressed={isActive}
               aria-label={
-                rent != null ? `${wardName} ${formatMan(rent)}` : wardName
+                rent != null
+                  ? `${wardName} ${formatMan(rent)}`
+                  : `${wardName} — ${t9.noData}`
               }
               onMouseEnter={() => setHovered(w.id)}
               onMouseLeave={() => setHovered(null)}
@@ -158,7 +169,7 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
           <span>{formatMan(max)}円</span>
         </div>
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-          {t9.legendCaption(layout)}
+          {t9.legendCaption(layout, t9.buildingLabels[building])}
         </p>
       </div>
 
@@ -187,7 +198,7 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
               <span className="font-mono font-semibold text-indigo-600 dark:text-indigo-300">
                 {rents[activeWard.id] != null
                   ? formatMan(rents[activeWard.id])
-                  : "—"}
+                  : t9.noData}
                 <span className="text-xs text-slate-500 dark:text-slate-400">
                   {" "}
                   {t9.perMonth} · {layout}

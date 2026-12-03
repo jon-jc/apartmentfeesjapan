@@ -53,6 +53,10 @@ export default async function WardPage({ params }: Props) {
   const wardRates = rates.rates.find((r) => r.wardId === id);
   if (!wardRates) notFound();
 
+  // Wood-frame apartment averages are live-only and may be missing per layout
+  const apartment = wardRates.apartmentRents ?? {};
+  const hasApartment = Object.keys(apartment).length > 0;
+
   // rank by 1K rent, 1 = cheapest
   const sorted = [...rates.rates].sort((a, b) => a.rents["1K"] - b.rents["1K"]);
   const rank = sorted.findIndex((r) => r.wardId === id) + 1;
@@ -151,8 +155,17 @@ export default async function WardPage({ params }: Props) {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               <tr>
-                <th className="px-4 py-2 font-medium">Layout</th>
-                <th className="px-4 py-2 font-medium">Average rent / month</th>
+                <th scope="col" className="px-4 py-2 font-medium">
+                  Layout
+                </th>
+                <th scope="col" className="px-4 py-2 font-medium">
+                  Mansion <span className="font-normal">/ month</span>
+                </th>
+                {hasApartment && (
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    Apartment <span className="font-normal">/ month</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-700/60">
@@ -170,6 +183,11 @@ export default async function WardPage({ params }: Props) {
                       ({formatMan(wardRates.rents[ly])}円)
                     </span>
                   </td>
+                  {hasApartment && (
+                    <td className="px-4 py-2 font-mono">
+                      {apartment[ly] != null ? formatYen(apartment[ly]) : "—"}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -185,8 +203,8 @@ export default async function WardPage({ params }: Props) {
           {rates.source === "live"
             ? `updated ${updated} from SUUMO's public market data`
             : `from our baseline dataset (${updated})`}
-          . These are averages for rental mansions (concrete apartment
-          buildings); wood-frame apartments typically rent for less.
+          . A mansion (マンション) is a concrete apartment building; an
+          apartment (アパート) is wood or light-steel frame.
         </p>
       </section>
 

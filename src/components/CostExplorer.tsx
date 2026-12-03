@@ -13,7 +13,24 @@ import {
 import { formatMan, formatYen } from "@/lib/format";
 import { useLocale } from "@/lib/i18n";
 import { STRINGS, type Strings } from "@/lib/strings";
-import { LAYOUTS, type Layout, type RatesPayload } from "@/lib/types";
+import {
+  BUILDING_TYPES,
+  LAYOUTS,
+  type BuildingType,
+  type Layout,
+  type RatesPayload,
+  type WardRates,
+} from "@/lib/types";
+
+/** A ward's average for one layout and building type, if SUUMO published one */
+function rentFor(
+  r: WardRates | undefined,
+  layout: Layout,
+  building: BuildingType
+): number | undefined {
+  if (!r) return undefined;
+  return building === "mansion" ? r.rents[layout] : r.apartmentRents?.[layout];
+}
 
 function todayPlus(days: number): string {
   const d = new Date();
@@ -58,6 +75,7 @@ export default function CostExplorer({
   const t = STRINGS[locale];
 
   const [layout, setLayout] = useState<Layout>("1K");
+  const [building, setBuilding] = useState<BuildingType>("mansion");
   const [selected, setSelected] = useState<string | null>("nakano");
 
   // Seed both fields from the same starting rent, so the management fee is
@@ -83,14 +101,38 @@ export default function CostExplorer({
 
   const rentByWard = useMemo(() => {
     const out: Record<string, number> = {};
-    for (const r of initialRates.rates) out[r.wardId] = r.rents[layout];
+    for (const r of initialRates.rates) {
+      // A ward with no published figure is left out, and drawn as "no data"
+      const v = rentFor(r, layout, building);
+      if (v != null) out[r.wardId] = v;
+    }
     return out;
-  }, [initialRates, layout]);
+  }, [initialRates, layout, building]);
 
-  const selectWard = (wardId: string, nextLayout?: Layout) => {
+  // Apartment figures are live-only; without them the toggle has nothing to show
+  const hasApartmentData = useMemo(
+    () =>
+      initialRates.rates.some(
+        (r) => Object.keys(r.apartmentRents ?? {}).length > 0
+      ),
+    [initialRates]
+  );
+
+  const selectWard = (
+    wardId: string,
+    nextLayout?: Layout,
+    nextBuilding?: BuildingType
+  ) => {
     const ly = nextLayout ?? layout;
+    const avg = rentFor(
+      initialRates.rates.find((r) => r.wardId === wardId),
+      ly,
+      nextBuilding ?? building
+    );
+    // Picking a ward with no published figure would retitle the total with
+    // that ward while the rent still belonged to the previous one.
+    if (avg == null && wardId !== selected) return;
     setSelected(wardId);
-    const avg = initialRates.rates.find((r) => r.wardId === wardId)?.rents[ly];
     if (avg) {
       setRent(avg);
       setManagementFee(estimateManagementFee(avg));
@@ -100,6 +142,11 @@ export default function CostExplorer({
   const switchLayout = (ly: Layout) => {
     setLayout(ly);
     if (selected) selectWard(selected, ly);
+  };
+
+  const switchBuilding = (b: BuildingType) => {
+    setBuilding(b);
+    if (selected) selectWard(selected, layout, b);
   };
 
   const input: CalcInput = {
@@ -162,32 +209,59 @@ export default function CostExplorer({
               {t.mapSub}
             </span>
           </h2>
-          <div
-            role="group"
-            aria-label={t.layoutGroupLabel}
-            className="flex rounded-lg border border-slate-200 p-0.5 text-xs dark:border-slate-700"
-          >
-            {LAYOUTS.map((ly) => (
-              <button
-                key={ly}
-                type="button"
-                aria-pressed={layout === ly}
-                onClick={() => switchLayout(ly)}
-                className={`rounded-md px-3 py-2 font-medium transition-colors sm:px-2.5 sm:py-1 ${
-                  layout === ly
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-                }`}
+          <div className="flex flex-wrap items-center gap-2">
+            {hasApartmentData && (
+              <div
+                role="group"
+                aria-label={t.buildingGroupLabel}
+                className="flex rounded-lg border border-slate-200 p-0.5 text-xs dark:border-slate-700"
               >
-                {ly}
-              </button>
-            ))}
+                {BUILDING_TYPES.map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    aria-pressed={building === b}
+                    title={t.buildingHints[b]}
+                    onClick={() => switchBuilding(b)}
+                    className={`rounded-md px-3 py-2 font-medium transition-colors sm:px-2.5 sm:py-1 ${
+                      building === b
+                        ? "bg-indigo-600 text-white"
+                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    {t.buildingLabels[b]}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div
+              role="group"
+              aria-label={t.layoutGroupLabel}
+              className="flex rounded-lg border border-slate-200 p-0.5 text-xs dark:border-slate-700"
+            >
+              {LAYOUTS.map((ly) => (
+                <button
+                  key={ly}
+                  type="button"
+                  aria-pressed={layout === ly}
+                  onClick={() => switchLayout(ly)}
+                  className={`rounded-md px-3 py-2 font-medium transition-colors sm:px-2.5 sm:py-1 ${
+                    layout === ly
+                      ? "bg-indigo-600 text-white"
+                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                  }`}
+                >
+                  {ly}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         <WardMap
           rents={rentByWard}
           layout={layout}
+          building={building}
           selected={selected}
           onSelect={selectWard}
         />

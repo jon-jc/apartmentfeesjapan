@@ -57,32 +57,11 @@ const MAX_RENT = 1_500_000;
 
 type SuumoRents = Map<string, Partial<Record<Layout, number>>>;
 
-/**
- * SUUMO 賃貸相場 for Tokyo. The page embeds its sortable table as JSON
- * (#js-sortMatrix-data): for each building type, every municipality's average
- * rent in five layout buckets. We read the rental-mansion (concrete apartment
- * building) series, so every layout is a figure SUUMO measured — nothing is
- * scaled or inferred from another layout.
- *
- * Exported for the parser's own sanity checks; not used elsewhere.
- */
-export function parseSuumoMatrix(html: string): SuumoRents | null {
-  const m = html.match(
-    /<script id="js-sortMatrix-data" type="application\/json">\s*([\s\S]*?)\s*<\/script>/
-  );
-  if (!m) return null;
-
-  let matrix: unknown;
-  try {
-    matrix = JSON.parse(m[1]);
-  } catch {
-    return null;
-  }
-  const mansion = (matrix as { mansion?: unknown })?.mansion;
-  if (!mansion || typeof mansion !== "object") return null;
-
+/** One building type's series: municipality -> layout cells */
+function readSeries(series: unknown): SuumoRents {
   const out: SuumoRents = new Map();
-  for (const entry of Object.values(mansion as Record<string, unknown>)) {
+  if (!series || typeof series !== "object") return out;
+  for (const entry of Object.values(series as Record<string, unknown>)) {
     const e = entry as { name?: unknown; data?: unknown };
     if (typeof e?.name !== "string" || !Array.isArray(e.data)) continue;
     const ward = WARD_BY_JA[e.name];
@@ -99,13 +78,48 @@ export function parseSuumoMatrix(html: string): SuumoRents | null {
     }
     out.set(ward.id, rents);
   }
-
-  // Trust the source only if it covers nearly every ward with a 1K figure
-  const covered = [...out.values()].filter((r) => r["1K"] != null).length;
-  return covered >= MIN_WARDS ? out : null;
+  return out;
 }
 
-async function fetchSuumo(): Promise<SuumoRents | null> {
+export interface SuumoMatrix {
+  mansion: SuumoRents;
+  apartment: SuumoRents;
+}
+
+/**
+ * SUUMO 賃貸相場 for Tokyo. The page embeds its sortable table as JSON
+ * (#js-sortMatrix-data): for each building type, every municipality's average
+ * rent in five layout buckets. Every figure we serve is one SUUMO measured for
+ * that ward, layout and building type — nothing is scaled or inferred.
+ *
+ * The mansion series decides whether the source is trusted at all; the
+ * apartment series rides along and may be sparse.
+ *
+ * Exported for the parser's own sanity checks; not used elsewhere.
+ */
+export function parseSuumoMatrix(html: string): SuumoMatrix | null {
+  const m = html.match(
+    /<script id="js-sortMatrix-data" type="application\/json">\s*([\s\S]*?)\s*<\/script>/
+  );
+  if (!m) return null;
+
+  let matrix: { mansion?: unknown; apartment?: unknown };
+  try {
+    matrix = JSON.parse(m[1]);
+  } catch {
+    return null;
+  }
+  if (!matrix || typeof matrix !== "object") return null;
+
+  const mansion = readSeries(matrix.mansion);
+  // Trust the source only if it covers nearly every ward with a 1K figure
+  const covered = [...mansion.values()].filter((r) => r["1K"] != null).length;
+  if (covered < MIN_WARDS) return null;
+
+  return { mansion, apartment: readSeries(matrix.apartment) };
+}
+
+async function fetchSuumo(): Promise<SuumoMatrix | null> {
   const html = await fetchHtml("https://suumo.jp/chintai/soba/tokyo/");
   return html ? parseSuumoMatrix(html) : null;
 }
@@ -136,7 +150,7 @@ async function assembleRates(): Promise<RatesPayload> {
   if (homes) liveSources.push("LIFULL HOME'S");
 
   const rates: WardRates[] = WARDS.map((w) => {
-    const live = suumo?.get(w.id) ?? {};
+    const live = suumo?.mansion.get(w.id) ?? {};
     const rents = {} as Record<Layout, number>;
     const liveLayouts: Layout[] = [];
     for (const layout of LAYOUTS) {
@@ -152,6 +166,7 @@ async function assembleRates(): Promise<RatesPayload> {
       wardId: w.id,
       rents,
       liveLayouts,
+      apartmentRents: suumo?.apartment.get(w.id) ?? {},
       homesAverage: homes?.get(w.id),
     };
   });
@@ -170,6 +185,6 @@ async function assembleRates(): Promise<RatesPayload> {
  * so every visitor sees the same day's figures and upstream sites are hit
  * at most once per day per source.
  */
-export const getMarketRates = unstable_cache(assembleRates, ["market-rates-v2"], {
+export const getMarketRates = unstable_cache(assembleRates, ["market-rates-v3"], {
   revalidate: REFRESH_SECONDS,
 });
