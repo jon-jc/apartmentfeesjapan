@@ -162,10 +162,16 @@ export default function CostExplorer({
               {t.mapSub}
             </span>
           </h2>
-          <div className="flex rounded-lg border border-slate-200 p-0.5 text-xs dark:border-slate-700">
+          <div
+            role="group"
+            aria-label={t.layoutGroupLabel}
+            className="flex rounded-lg border border-slate-200 p-0.5 text-xs dark:border-slate-700"
+          >
             {LAYOUTS.map((ly) => (
               <button
                 key={ly}
+                type="button"
+                aria-pressed={layout === ly}
                 onClick={() => switchLayout(ly)}
                 className={`rounded-md px-3 py-2 font-medium transition-colors sm:px-2.5 sm:py-1 ${
                   layout === ly
@@ -496,10 +502,16 @@ function MonthsPicker({
       <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
         {label}
       </span>
-      <div className="flex rounded-lg border border-slate-300 p-0.5 dark:border-slate-600">
+      <div
+        role="group"
+        aria-label={label}
+        className="flex rounded-lg border border-slate-300 p-0.5 dark:border-slate-600"
+      >
         {[0, 0.5, 1, 2].map((m) => (
           <button
             key={m}
+            type="button"
+            aria-pressed={value === m}
             onClick={() => onChange(m)}
             className={`flex-1 rounded-md px-1 py-2 text-xs font-medium transition-colors sm:py-1 ${
               value === m
