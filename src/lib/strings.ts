@@ -27,6 +27,8 @@ const en = {
   replacedNotice: (amount: string) =>
     `Your ${amount} rent was replaced with the average for this selection.`,
   undo: "Undo",
+  dateMissing: (date: string) =>
+    `No date entered — still calculating from ${date}.`,
   legendCaption: (layout: string, building: string) =>
     `Average monthly rent for a ${layout} (${building.toLowerCase()}), cheapest ward to most expensive. The marker is the selected ward.`,
   buildingGroupLabel: "Building type",
@@ -206,6 +208,8 @@ const ja: typeof en = {
   replacedNotice: (amount: string) =>
     `入力した家賃${amount}を、選択中の条件の平均に置き換えました。`,
   undo: "元に戻す",
+  dateMissing: (date: string) =>
+    `日付が未入力のため、${date}のまま計算しています。`,
   legendCaption: (layout: string, building: string) =>
     `${layout}（${building}）の平均家賃（月額）。最も安い区から最も高い区まで。マーカーは選択中の区です。`,
   buildingGroupLabel: "建物種別",
