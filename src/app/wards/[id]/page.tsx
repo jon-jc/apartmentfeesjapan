@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const studio = r ? formatMan(r.rents["1K"]) : "";
   return {
     title: `Renting in ${ward.nameEn} (${ward.nameJa}): Average Rent & Move-in Costs`,
-    description: `Average rent in ${ward.nameEn}, Tokyo: ${studio}円/month for a studio (1R/1K). See what a full move-in really costs — deposit, key money, agency and guarantor fees — updated daily.`,
+    description: `Average rent in ${ward.nameEn}, Tokyo: ${studio}円/month for a 1K. See what a full move-in really costs — deposit, key money, agency and guarantor fees — updated daily.`,
     alternates: { canonical: `/wards/${id}` },
     openGraph: {
       title: `Renting in ${ward.nameEn} ${ward.nameJa} — real move-in costs`,
@@ -53,14 +53,14 @@ export default async function WardPage({ params }: Props) {
   const wardRates = rates.rates.find((r) => r.wardId === id);
   if (!wardRates) notFound();
 
-  // rank by studio rent, 1 = cheapest
+  // rank by 1K rent, 1 = cheapest
   const sorted = [...rates.rates].sort((a, b) => a.rents["1K"] - b.rents["1K"]);
   const rank = sorted.findIndex((r) => r.wardId === id) + 1;
   const avg1K =
     rates.rates.reduce((s, r) => s + r.rents["1K"], 0) / rates.rates.length;
   const vsAvgPct = Math.round((wardRates.rents["1K"] / avg1K - 1) * 100);
 
-  // Example move-in cost on standard terms for a studio at this ward's average
+  // Example move-in cost on standard terms for a 1K at this ward's average
   const rent = wardRates.rents["1K"];
   const managementFee = estimateManagementFee(rent);
   const example = calculateMoveInCost({
@@ -78,6 +78,23 @@ export default async function WardPage({ params }: Props) {
     moveInDate: EXAMPLE_MOVE_IN_DATE,
     sanitization: 0,
     supportService: DEFAULTS.supportService,
+  });
+
+  // The low end of the budget range: the same flat on the same day, with every
+  // realistically negotiable fee at its floor. Computed by the engine rather
+  // than quoted as "rent x N", so it can never disagree with the example above.
+  const negotiated = calculateMoveInCost({
+    rent,
+    managementFee,
+    shikikinMonths: DEFAULTS.shikikinMonths,
+    reikinMonths: 0,
+    agencyFeeMonths: 0.5,
+    guarantorRate: DEFAULTS.guarantorRate,
+    fireInsurance: 8000,
+    keyExchange: DEFAULTS.keyExchange,
+    moveInDate: EXAMPLE_MOVE_IN_DATE,
+    sanitization: 0,
+    supportService: 0,
   });
 
   const updated = new Date(rates.updatedAt).toLocaleDateString("en-US", {
@@ -159,7 +176,7 @@ export default async function WardPage({ params }: Props) {
           </table>
         </div>
         <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-          {ward.nameEn} ranks <strong>#{rank} of 23 wards</strong> by studio
+          {ward.nameEn} ranks <strong>#{rank} of 23 wards</strong> by 1K
           rent —{" "}
           {vsAvgPct === 0
             ? "right at the 23-ward average"
@@ -181,12 +198,12 @@ export default async function WardPage({ params }: Props) {
       {/* example move-in cost */}
       <section className="mt-10">
         <h2 className="mb-2 text-lg font-semibold">
-          What moving into a {ward.nameEn} studio really costs
+          What moving into a {ward.nameEn} 1K really costs
         </h2>
         <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
           Example on standard terms — 1 month deposit (敷金), 1 month key money
           (礼金), full agency fee, 50% guarantor fee — for a{" "}
-          {formatMan(rent)}円 studio, moving in on the 1st so the first month is
+          {formatMan(rent)}円 1K, moving in on the 1st so the first month is
           charged in full:
         </p>
         <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
@@ -228,14 +245,17 @@ export default async function WardPage({ params }: Props) {
       {/* quick FAQ context, unique-ish framing per ward via numbers */}
       <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400">
         <h2 className="mb-1.5 font-semibold text-slate-900 dark:text-slate-100">
-          Budget rule of thumb
+          What to budget
         </h2>
         <p>
-          {STRINGS.en.faq[0].a} For {ward.nameEn}, that means budgeting roughly{" "}
-          <strong>
-            {formatYen(rent * 4.5)}–{formatYen(rent * 6)}
-          </strong>{" "}
-          up front for a studio, before furniture and moving costs.
+          {STRINGS.en.faq[0].a} For a {formatMan(rent)}円 1K in {ward.nameEn},
+          that means budgeting between{" "}
+          <strong>{formatYen(negotiated.total)}</strong> if you negotiate well
+          (no key money, half the agency fee, your own insurance, no add-ons)
+          and <strong>{formatYen(example.total)}</strong> on the standard terms
+          above — {(negotiated.total / rent).toFixed(1)}× to{" "}
+          {(example.total / rent).toFixed(1)}× the monthly rent — before
+          furniture and moving costs.
         </p>
       </section>
 
