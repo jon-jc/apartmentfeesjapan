@@ -262,7 +262,7 @@ export default function CostExplorer({
                 step={1000}
                 min={0}
                 value={rent}
-                onChange={(e) => setRent(Number(e.target.value) || 0)}
+                onChange={(e) => setRent(Math.max(0, Number(e.target.value) || 0))}
                 className="w-full bg-transparent px-1 py-1.5 outline-none"
               />
             </div>
@@ -278,7 +278,9 @@ export default function CostExplorer({
                 step={1000}
                 min={0}
                 value={managementFee}
-                onChange={(e) => setManagementFee(Number(e.target.value) || 0)}
+                onChange={(e) =>
+                  setManagementFee(Math.max(0, Number(e.target.value) || 0))
+                }
                 className="w-full bg-transparent px-1 py-1.5 outline-none"
               />
             </div>
@@ -388,9 +390,16 @@ export default function CostExplorer({
               </div>
             </div>
             <div className="text-right text-sm text-indigo-100">
-              {t.monthsOfRent(result.totalMonthsOfRent.toFixed(1))}
-              <br />
-              <span className="text-xs text-indigo-100">{t.typicalRange}</span>
+              {/* With no rent there is no multiple to state */}
+              {rent > 0 && (
+                <>
+                  {t.monthsOfRent(result.totalMonthsOfRent.toFixed(1))}
+                  <br />
+                  <span className="text-xs text-indigo-100">
+                    {t.negotiatedMultiple(lean.totalMonthsOfRent.toFixed(1))}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
@@ -407,7 +416,8 @@ export default function CostExplorer({
                 <div
                   key={c}
                   style={{
-                    width: `${(v / result.total) * 100}%`,
+                    // an empty calculation must not produce NaN% widths
+                    width: `${result.total > 0 ? (v / result.total) * 100 : 0}%`,
                     background: CATEGORY_STYLE[c].bar,
                   }}
                 />
