@@ -330,9 +330,10 @@ export default function CostExplorer({
 
         {/* data freshness */}
         <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
-          <div className="flex items-center gap-2">
+          <div className="flex items-start gap-2">
             <span
-              className={`inline-block h-2 w-2 rounded-full ${
+              aria-hidden
+              className={`mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full ${
                 initialRates.source === "live"
                   ? "bg-emerald-500"
                   : "bg-amber-500"
