@@ -32,6 +32,13 @@ function rentFor(
   return building === "mansion" ? r.rents[layout] : r.apartmentRents?.[layout];
 }
 
+/** A full, real calendar date in yyyy-mm-dd form */
+function isCompleteDate(v: string): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + "T00:00:00").getTime())
+  );
+}
+
 function todayPlus(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -94,6 +101,12 @@ export default function CostExplorer({
     estimateManagementFee(initialRent)
   );
   const [moveInDate, setMoveInDate] = useState<string>(todayPlus(30));
+  // The last complete date entered. A date input reports "" while it is being
+  // cleared or retyped; the engine used to read that as "the 1st of this
+  // month" and quietly recalculate. The total stays on this until a full date
+  // is back.
+  const [validDate, setValidDate] = useState<string>(moveInDate);
+  const dateMissing = moveInDate !== validDate;
   const [shikikinMonths, setShikikinMonths] = useState(DEFAULTS.shikikinMonths);
   const [reikinMonths, setReikinMonths] = useState(DEFAULTS.reikinMonths);
   const [agencyFeeMonths, setAgencyFeeMonths] = useState(
@@ -182,7 +195,7 @@ export default function CostExplorer({
     guarantorRate,
     fireInsurance,
     keyExchange,
-    moveInDate,
+    moveInDate: validDate,
     sanitization,
     supportService,
   };
@@ -450,9 +463,33 @@ export default function CostExplorer({
             <input
               type="date"
               value={moveInDate}
-              onChange={(e) => setMoveInDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 outline-none focus:ring-2 focus:ring-indigo-400 dark:border-slate-600 dark:bg-slate-800"
+              aria-invalid={dateMissing}
+              aria-describedby={dateMissing ? "move-in-date-note" : undefined}
+              onChange={(e) => {
+                const v = e.target.value;
+                setMoveInDate(v);
+                if (isCompleteDate(v)) setValidDate(v);
+              }}
+              className={`w-full rounded-lg border bg-white px-2 py-1.5 outline-none focus:ring-2 focus:ring-indigo-400 dark:bg-slate-800 ${
+                dateMissing
+                  ? "border-amber-500"
+                  : "border-slate-300 dark:border-slate-600"
+              }`}
             />
+            {dateMissing && (
+              <span
+                id="move-in-date-note"
+                role="status"
+                className="mt-1 block text-xs text-amber-800 dark:text-amber-200"
+              >
+                {t.dateMissing(
+                  new Date(validDate + "T00:00:00").toLocaleDateString(
+                    locale === "ja" ? "ja-JP" : "en-US",
+                    { year: "numeric", month: "short", day: "numeric" }
+                  )
+                )}
+              </span>
+            )}
           </label>
           <label className="col-span-1">
             <span className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
