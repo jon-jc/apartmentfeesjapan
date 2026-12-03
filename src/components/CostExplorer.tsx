@@ -190,6 +190,31 @@ export default function CostExplorer({
   );
   const savings = result.total - lean.total;
 
+  // Whole-number shares of the total that add up to exactly 100: round down,
+  // then hand the leftover points to the largest remainders. Rounding each
+  // share on its own can print 34 + 33 + 34 = 101.
+  const shares = useMemo(() => {
+    const parts = {
+      refundable: result.refundable,
+      prepaid: result.prepaid,
+      gone: result.gone,
+    };
+    const keys = Object.keys(parts) as (keyof typeof parts)[];
+    const out = { refundable: 0, prepaid: 0, gone: 0 };
+    if (result.total <= 0) return out;
+    const exact = keys.map((k) => (parts[k] / result.total) * 100);
+    keys.forEach((k, i) => (out[k] = Math.floor(exact[i])));
+    let left = 100 - keys.reduce((n, k) => n + out[k], 0);
+    const order = keys
+      .map((k, i) => ({ k, frac: exact[i] - Math.floor(exact[i]) }))
+      .sort((a, b) => b.frac - a.frac);
+    for (const { k } of order) {
+      if (left-- <= 0) break;
+      out[k] += 1;
+    }
+    return out;
+  }, [result.refundable, result.prepaid, result.gone, result.total]);
+
   const selectedWardInfo = selected ? WARD_BY_ID[selected] : null;
   const selectedRates = selected
     ? initialRates.rates.find((r) => r.wardId === selected)
@@ -345,6 +370,14 @@ export default function CostExplorer({
                 onChange={(e) => setRent(Math.max(0, Number(e.target.value) || 0))}
                 className="w-full bg-transparent px-1 py-1.5 outline-none"
               />
+                {/* Listings quote rent in 万 (ten-thousands), so show the figure
+                    the way the user will meet it on SUUMO or at an agency. */}
+                <span
+                  aria-hidden
+                  className="shrink-0 pl-1 text-xs tabular-nums text-slate-500 dark:text-slate-400"
+                >
+                  {formatMan(rent)}円
+                </span>
             </div>
           </label>
           <label className="col-span-1">
@@ -519,6 +552,11 @@ export default function CostExplorer({
                     style={{ background: CATEGORY_STYLE[c].bar }}
                   />
                   {categoryLabel(t, c)} {formatYen(v)}
+                  {result.total > 0 && (
+                    <span className="ml-1 tabular-nums opacity-80">
+                      {shares[c]}%
+                    </span>
+                  )}
                 </span>
               );
             })}
