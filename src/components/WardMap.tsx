@@ -64,7 +64,10 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
         viewBox={viewBox}
         role="group"
         aria-label={t9.mapAriaLabel}
-        className="w-full h-auto select-none"
+        // Capped between sm and lg: the map is near-square, so at tablet width
+        // an uncapped one filled the whole first screen and pushed the
+        // calculator out of view.
+        className="mx-auto block h-auto w-full max-w-md select-none lg:max-w-none"
       >
         {shapes.map((w) => {
           const isActive = w.id === selected;
@@ -115,11 +118,13 @@ export default function WardMap({ rents, layout, selected, onSelect }: Props) {
                   x={s.cx}
                   y={s.cy}
                   textAnchor="middle"
-                  className="fill-white font-bold"
-                  fontSize="22"
+                  // Font size is in viewBox units, so it shrinks with the map.
+                  // Stepping it up on narrow screens keeps the label near 13px
+                  // on a phone, where a fixed 22 units rendered at about 9px.
+                  className="fill-white text-[32px] font-bold sm:text-[26px] lg:text-[22px]"
                   paintOrder="stroke"
                   stroke="#1e293b"
-                  strokeWidth="4"
+                  strokeWidth="5"
                 >
                   {locale === "ja" ? s.nameJa : s.nameEn}
                 </text>
