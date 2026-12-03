@@ -22,6 +22,11 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), "Hiragino Sans", "Yu Gothic UI",
-    sans-serif;
+  /* Geist has no Japanese glyphs, so every kana and kanji on the page comes
+     from this fallback chain: macOS/iOS, then Windows, then Android/Linux.
+     Without the named Noto and Meiryo entries, platforms lacking the first
+     two dropped to whatever "sans-serif" resolved to. */
+  font-family: var(--font-geist-sans), "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP",
+    "Noto Sans CJK JP", Meiryo, sans-serif;
 }
